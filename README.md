@@ -5,8 +5,6 @@
 
 <samp>software engineering student · istanbul, türkiye</samp>
 
-The sky above is the sky over Istanbul right now. The garden grows with my contributions;one plant a week, taller when I ship more.
-
 <br/>
 
 ### <samp>01</samp> &nbsp;About Me
