@@ -14,4 +14,4 @@
 
 <img src="https://raw.githubusercontent.com/cre1na/cre1na/output/growing-season.svg" alt="Growing season: the last 26 weeks of contributions" width="100%" />
 
-<sub>cansu#cre1na</a></sub>
+<sub>made with ♥ by cansu</a></sub>
