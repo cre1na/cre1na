@@ -1,7 +1,7 @@
 <!-- Living Scene: redrawn every 30 minutes by .github/workflows/living-profile.yml -->
 <img src="https://raw.githubusercontent.com/cre1na/cre1na/output/scene.svg" alt="The sky over Istanbul right now, above a garden that grows one plant per week of contributions" width="100%" />
 
-<img src="https://raw.githubusercontent.com/cre1na/cre1na/output/header.svg" alt="cansu: software engineering student · istanbul, türkiye" width="100%" />
+<img src="https://raw.githubusercontent.com/cre1na/cre1na/output/header.svg" alt="cansu: software engineering student" width="100%" />
 
 <p>
   <img src="https://raw.githubusercontent.com/cre1na/cre1na/output/about.svg" width="49%" alt="01 About Me: I'm a Software Engineering student interested in software development, creative technology, and interactive experiences. I learn best by building things, and I like finding ways to bring technical work and creativity together." />
