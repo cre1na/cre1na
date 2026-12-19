@@ -569,8 +569,8 @@ def growing_season_card(days, today, year_total):
 # ───────────────────────────── text cards ─────────────────────────────
 # The profile text, drawn as garden cards. Edit the words here.
 
-NAME = "cansu"
-TAGLINE = "software engineering student · istanbul, türkiye"
+NAME = "CANSU"
+TAGLINE = "Software Engineering Student"
 ABOUT = ("I'm a Software Engineering student interested in software development, creative "
          "technology, and interactive experiences. I learn best by building things, and I like "
          "finding ways to bring technical work and creativity together.")
@@ -580,9 +580,9 @@ EXPLORING = [
     "Artificial intelligence and creative coding",
     "Building personal projects and experimenting with new ideas",
 ]
-LANGUAGES = [("Python", "#ffd43b"), ("C", "#a8b9cc"), ("C++", "#f34b7d"), ("C#", "#9b7bd4"), ("Dart", "#00b4ab")]
+LANGUAGES = [("Python", "#ffd43b"), ("C", "#a8b9cc"), ("C++", "#f34b7d"), ("C#", "#9b7bd4"), ("Dart", "#00b4ab"), ("HTML", "#e34c26"), ("CSS", "#5b8def")]
 TOOLS = [("Git", "#f05033"), ("GitHub", "#e6edf3"), ("Flutter", "#54c5f8"), ("Figma", "#a259ff"),
-         ("Blender", "#f5792a"), ("Unity", "#d0d7de"), ("HTML", "#e34c26"), ("CSS", "#5b8def")]
+         ("Blender", "#f5792a"), ("Unity", "#d0d7de")]
 INTERESTS = ["UI/UX Design", "Game Development", "3D Modeling", "Creative Technology",
              "Interactive Experiences", "Automotive Technology"]
 
