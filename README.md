@@ -3,8 +3,6 @@
 
 <img src="https://raw.githubusercontent.com/cre1na/cre1na/output/header.svg" alt="cansu: software engineering student · istanbul, türkiye" width="100%" />
 
-The sky above is the sky over Istanbul right now. The garden grows with my contributions;one plant a week, taller when I ship more.
-
 <p>
   <img src="https://raw.githubusercontent.com/cre1na/cre1na/output/about.svg" width="49%" alt="01 About Me: I'm a Software Engineering student interested in software development, creative technology, and interactive experiences. I learn best by building things, and I like finding ways to bring technical work and creativity together." />
   <img src="https://raw.githubusercontent.com/cre1na/cre1na/output/exploring.svg" width="49%" alt="02 Currently Exploring: Python and its applications in AI; Software development and programming; Artificial intelligence and creative coding; Building personal projects and experimenting with new ideas" />
