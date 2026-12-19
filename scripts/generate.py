@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Living profile generator.
 
-Draws four animated SVGs for the GitHub profile README:
+Draws animated SVGs for the GitHub profile README:
   scene.svg           the sky over Istanbul right now + a garden of contributions
   projects.svg        pinned repositories
   garden-beds.svg     languages used across public repositories
   growing-season.svg  last 26 weeks of contributions + streaks
+  header.svg, about.svg, exploring.svg, tech-stack.svg, interests.svg
+                      the profile text as garden cards (words live in the "text cards" section)
 
 Only the Python standard library is used. Weather comes from Open-Meteo (no key).
 Contributions come from the GitHub GraphQL API (GITHUB_TOKEN). Run with --demo to
@@ -188,6 +190,16 @@ def moon_phase(now):
     return ((now - ref).total_seconds() / 86400 / 29.530588) % 1
 
 
+def day_phase(wx, now):
+    sr, ss = wx["sunrise"], wx["sunset"]
+    edge = timedelta(minutes=50)
+    if abs(now - sr) <= edge:
+        return "dawn"
+    if abs(now - ss) <= edge:
+        return "dusk"
+    return "day" if sr < now < ss else "night"
+
+
 def scene(wx, now, weeks, year_total, demo=False):
     rnd = random.Random(now.strftime("%Y%m%d"))
     season = SEASON[now.month]
@@ -195,15 +207,7 @@ def scene(wx, now, weeks, year_total, demo=False):
     snowy = precip == "snow" or wx["snow_depth"] > 0.005
     cloud = clamp(wx["cloud"] / 100)
     sr, ss = wx["sunrise"], wx["sunset"]
-    edge = timedelta(minutes=50)
-    if abs(now - sr) <= edge:
-        phase = "dawn"
-    elif abs(now - ss) <= edge:
-        phase = "dusk"
-    elif sr < now < ss:
-        phase = "day"
-    else:
-        phase = "night"
+    phase = day_phase(wx, now)
     dark = DARK[phase] + (0.12 if cloud > 0.7 and phase == "day" else 0) + (0.1 if precip else 0)
     night_ink = "#141a38"
     L = lambda c: mix(c, night_ink, dark)  # landscape colour at this hour
@@ -562,6 +566,235 @@ def growing_season_card(days, today, year_total):
     return svg(W, h, "".join(out))
 
 
+# ───────────────────────────── text cards ─────────────────────────────
+# The profile text, drawn as garden cards. Edit the words here.
+
+NAME = "cansu"
+TAGLINE = "software engineering student · istanbul, türkiye"
+ABOUT = ("I'm a Software Engineering student interested in software development, creative "
+         "technology, and interactive experiences. I learn best by building things, and I like "
+         "finding ways to bring technical work and creativity together.")
+EXPLORING = [
+    "Python and its applications in AI",
+    "Software development and programming",
+    "Artificial intelligence and creative coding",
+    "Building personal projects and experimenting with new ideas",
+]
+LANGUAGES = [("Python", "#ffd43b"), ("C", "#a8b9cc"), ("C++", "#f34b7d"), ("C#", "#9b7bd4"), ("Dart", "#00b4ab")]
+TOOLS = [("Git", "#f05033"), ("GitHub", "#e6edf3"), ("Flutter", "#54c5f8"), ("Figma", "#a259ff"),
+         ("Blender", "#f5792a"), ("Unity", "#d0d7de"), ("HTML", "#e34c26"), ("CSS", "#5b8def")]
+INTERESTS = ["UI/UX Design", "Game Development", "3D Modeling", "Creative Technology",
+             "Interactive Experiences", "Automotive Technology"]
+
+MARGIN = 10      # room around each card for its shadow
+PAD = 24         # inner padding
+BODY = 12.5      # body text size
+CHAR = 0.62      # monospace advance as a share of font size, slightly generous so text never overflows
+HALF = 380       # card width when two sit side by side (canvas 400)
+FULL = 780       # card width for the full-width banner (canvas 800)
+
+CARD_TOP = {"day": "#22324a", "dawn": "#2e2d4a", "dusk": "#2c2945", "night": "#131a2c"}
+CARD_BOTTOM = {"day": "#2b4a2d", "dawn": "#2d452d", "dusk": "#2a4229", "night": "#1c3222"}
+ACCENT = {"winter": "#a9d8e8", "spring": "#f7a1c4", "summer": "#f6c945", "autumn": "#f0a05a"}
+
+SPRITES = {
+    "sprout": ["..g.g..", ".gg.gg.", "..ggg..", "...s...", "...s..."],
+    "flower": [".p.p.", "ppypp", ".ppp.", "..s..", ".ls..", "..sl.", "..s.."],
+    "leaf": ["..g", ".gg", "s.."],
+    "sun": ["y.y.y", ".yyy.", "yyyyy", ".yyy.", "y.y.y"],
+    "moon": [".mm..", "mm...", "mm...", "mm...", ".mm.."],
+    "halfsun": ["..y..", ".yyy.", "yyyyy", "....."],
+}
+
+
+def mood_for(wx, now):
+    phase, season = day_phase(wx, now), SEASON[now.month]
+    return {"top": CARD_TOP[phase], "bottom": CARD_BOTTOM[phase], "accent": ACCENT[season],
+            "phase": phase, "season": season}
+
+
+def text_w(s, size):
+    return len(s) * size * CHAR
+
+
+def wrap(text, size, width):
+    lines, cur = [], ""
+    for word in text.split():
+        trial = f"{cur} {word}".strip()
+        if cur and text_w(trial, size) > width:
+            lines.append(cur)
+            cur = word
+        else:
+            cur = trial
+    return lines + [cur] if cur else lines
+
+
+def pixel(sprite, x, y, px, accent):
+    colors = {"g": "#86bf4a", "s": "#5b8c3a", "l": "#6f9a63", "y": "#f2c94c", "m": "#f4f1de", "p": accent}
+    rects = [f'<rect x="{x + c * px:.1f}" y="{y + r * px:.1f}" width="{px}" height="{px}" fill="{colors[ch]}"/>'
+             for r, row in enumerate(SPRITES[sprite]) for c, ch in enumerate(row) if ch != "."]
+    return f'<g shape-rendering="crispEdges">{"".join(rects)}</g>'
+
+
+def signpost(x, y, label):
+    """A little wooden sign holding the section number."""
+    w, h = 36, 21
+    return (
+        f'<rect x="{x + w / 2 - 2.5}" y="{y + h - 2}" width="5" height="12" fill="#5c3d28"/>'
+        f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="3" fill="#9a6a45" stroke="#5c3d28" stroke-width="1.5"/>'
+        f'<line x1="{x + 5}" y1="{y + 5}" x2="{x + w - 12}" y2="{y + 5}" stroke="#c0906a" opacity=".55"/>'
+        f'<line x1="{x + 14}" y1="{y + h - 5}" x2="{x + w - 5}" y2="{y + h - 5}" stroke="#7d5235" opacity=".6"/>'
+        f'<text x="{x + w / 2}" y="{y + 15}" text-anchor="middle" font-family="{MONO}" font-size="11" '
+        f'font-weight="700" fill="#fbeedd">{label}</text>'
+    )
+
+
+def heading(num, text):
+    return (signpost(PAD, 20, num) +
+            f'<text x="{PAD + 48}" y="{36}" font-family="{SANS}" font-size="16" font-weight="700" '
+            f'fill="#f3efe6">{escape(text)}</text>')
+
+
+def meadow(cw, ch, mood, seed, flowers=3):
+    """Soil, swaying grass and a few pixel flowers along the bottom edge."""
+    rnd = random.Random(seed)
+    out = [f'<rect y="{ch - 12}" width="{cw}" height="12" fill="#0f1a10" opacity=".45"/>',
+           '<g stroke="#8fbf62" stroke-width="1.5" fill="none" stroke-linecap="round" opacity=".5">']
+    base = ch - 11
+    for x in range(10, cw, 17):
+        t, d = rnd.uniform(7, 13), rnd.uniform(3, 5)
+        out.append(f'<path d="M{x} {base} C{x + 1} {base - t * .6:.0f} {x + 3} {base - t * .8:.0f} {x + 5} {base - t:.0f}">'
+                   f'<animateTransform attributeName="transform" type="rotate" values="-5 {x} {base};5 {x} {base};-5 {x} {base}" '
+                   f'dur="{d:.1f}s" begin="-{rnd.uniform(0, d):.1f}s" repeatCount="indefinite"/></path>')
+    out.append('</g>')
+    slots = sorted(rnd.sample(range(1, cw // 60), min(flowers, cw // 60 - 1)))
+    for i, s in enumerate(slots):
+        x = s * 60 + rnd.randint(-12, 12)
+        sprite, px = ("sprout", 2.5) if i % 2 else ("flower", 2.5)
+        out.append(pixel(sprite, x, base - len(SPRITES[sprite]) * px + 1, px, mood["accent"]))
+    return "".join(out)
+
+
+def garden_card(cw, ch, parts, mood, seed, label, flowers=3):
+    W2, H2 = cw + 2 * MARGIN, ch + 2 * MARGIN + 4
+    m = MARGIN
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{W2}" height="{H2}" viewBox="0 0 {W2} {H2}" role="img">'
+        f'<title>{escape(label)}</title>'
+        f'<defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">'
+        f'<stop offset="0" stop-color="{mood["top"]}"/><stop offset="1" stop-color="{mood["bottom"]}"/></linearGradient>'
+        f'<filter id="shadow" x="-10%" y="-10%" width="120%" height="135%">'
+        f'<feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#000" flood-opacity=".35"/></filter>'
+        f'<clipPath id="clip"><rect x="{m}" y="{m}" width="{cw}" height="{ch}" rx="14"/></clipPath></defs>'
+        f'<rect x="{m}" y="{m}" width="{cw}" height="{ch}" rx="14" fill="url(#bg)" filter="url(#shadow)"/>'
+        f'<g clip-path="url(#clip)"><g transform="translate({m} {m})">'
+        f'{meadow(cw, ch, mood, seed, flowers)}{parts}</g></g>'
+        f'<rect x="{m + .5}" y="{m + .5}" width="{cw - 1}" height="{ch - 1}" rx="13.5" fill="none" '
+        f'stroke="#ffffff" stroke-opacity=".09"/>'
+        f'</svg>'
+    )
+
+
+BOTTOM_ROOM = 44  # space kept free for the meadow
+
+
+def about_body(cw):
+    y, out = 72, []
+    for line in wrap(ABOUT, BODY, cw - 2 * PAD):
+        out.append(f'<text x="{PAD}" y="{y}" font-family="{MONO}" font-size="{BODY}" fill="#c9d1d9">{escape(line)}</text>')
+        y += 21
+    return heading("01", "About Me") + "".join(out), y - 21 + BOTTOM_ROOM
+
+
+def exploring_body(cw, mood):
+    y, out = 72, []
+    indent = PAD + 18
+    for item in EXPLORING:
+        out.append(pixel("leaf", PAD, y - 9, 3, mood["accent"]))
+        for line in wrap(item, BODY, cw - indent - PAD):
+            out.append(f'<text x="{indent}" y="{y}" font-family="{MONO}" font-size="{BODY}" fill="#c9d1d9">{escape(line)}</text>')
+            y += 19
+        y += 9
+    return heading("02", "Currently Exploring") + "".join(out), y - 28 + BOTTOM_ROOM
+
+
+def flow_pills(items, x0, y, maxw, make):
+    """Lay pills out left to right, wrapping to a new row when one won't fit."""
+    out, x = [], x0
+    for item in items:
+        svg_part, w = make(item)
+        if x > x0 and x + w > x0 + maxw:
+            x, y = x0, y + 32
+        out.append(f'<g transform="translate({x:.1f} {y})">{svg_part}</g>')
+        x += w + 8
+    return "".join(out), y + 24
+
+
+def tech_pill(item):
+    name, color = item
+    w = text_w(name, 11) + 30
+    return (f'<rect width="{w:.1f}" height="24" rx="12" fill="#0d1117" fill-opacity=".45" '
+            f'stroke="{color}" stroke-opacity=".55"/>'
+            f'<circle cx="12" cy="12" r="3.5" fill="{color}"/>'
+            f'<text x="21" y="16" font-family="{MONO}" font-size="11" fill="#e6edf3">{escape(name)}</text>'), w
+
+
+def interest_pill(item):
+    w = text_w(item, 11) + 34
+    return (f'<rect width="{w:.1f}" height="24" rx="12" fill="#9ccc65" fill-opacity=".13" '
+            f'stroke="#9ccc65" stroke-opacity=".4"/>'
+            f'{pixel("leaf", 10, 7.5, 3, "#9ccc65")}'
+            f'<text x="25" y="16" font-family="{MONO}" font-size="11" fill="#dcebc8">{escape(item)}</text>'), w
+
+
+def sublabel(y, text, mood):
+    return (f'<text x="{PAD}" y="{y}" font-family="{MONO}" font-size="9.5" font-weight="700" '
+            f'letter-spacing="1.6" fill="{mood["accent"]}">{escape(text)}</text>')
+
+
+def tech_body(cw, mood):
+    inner = cw - 2 * PAD
+    langs, y = flow_pills(LANGUAGES, PAD, 82, inner, tech_pill)
+    tools, y2 = flow_pills(TOOLS, PAD, y + 34, inner, tech_pill)
+    parts = (heading("03", "Tech Stack & Tools") + sublabel(70, "LANGUAGES", mood) + langs +
+             sublabel(y + 22, "TECHNOLOGIES & TOOLS", mood) + tools)
+    return parts, y2 + BOTTOM_ROOM - 8
+
+
+def interests_body(cw, mood):
+    tags, y = flow_pills(INTERESTS, PAD, 64, cw - 2 * PAD, interest_pill)
+    return heading("04", "Interests") + tags, y + BOTTOM_ROOM - 8
+
+
+def pair(left, right, mood, seeds, labels):
+    """Two half-width cards of equal height, so they line up side by side."""
+    (lp, lh), (rp, rh) = left, right
+    h = max(lh, rh)
+    return (garden_card(HALF, h, lp, mood, seeds[0], labels[0]),
+            garden_card(HALF, h, rp, mood, seeds[1], labels[1]))
+
+
+def header_card(mood):
+    ch = 108
+    icon = {"day": "sun", "night": "moon"}.get(mood["phase"], "halfsun")
+    parts = (
+        pixel("flower", PAD, 26, 5, mood["accent"]) +
+        f'<text x="{PAD + 44}" y="52" font-family="{SANS}" font-size="30" font-weight="700" fill="#f3efe6">{escape(NAME)}</text>'
+        f'<text x="{PAD + 46}" y="76" font-family="{MONO}" font-size="{BODY}" fill="#c9d1d9">{escape(TAGLINE)}</text>'
+        + pixel(icon, FULL - PAD - 25, 22, 5, mood["accent"])
+    )
+    return garden_card(FULL, ch, parts, mood, 11, f"{NAME}: {TAGLINE}", flowers=5)
+
+
+def text_cards(mood):
+    about, exploring = pair(about_body(HALF), exploring_body(HALF, mood), mood, (21, 22),
+                            ("01 About Me", "02 Currently Exploring"))
+    tech, interests = pair(tech_body(HALF, mood), interests_body(HALF, mood), mood, (23, 24),
+                           ("03 Tech Stack & Tools", "04 Interests"))
+    return {"header.svg": header_card(mood), "about.svg": about, "exploring.svg": exploring,
+            "tech-stack.svg": tech, "interests.svg": interests}
+
+
 # ───────────────────────────── main ─────────────────────────────
 
 def main():
@@ -602,6 +835,7 @@ def main():
         "projects.svg": projects_card(pinned),
         "garden-beds.svg": garden_beds_card(sizes),
         "growing-season.svg": growing_season_card(days, now.date(), year_total),
+        **text_cards(mood_for(wx, now)),
     }
     for name, content in files.items():
         with open(os.path.join(a.out, name), "w", encoding="utf-8") as fh:
