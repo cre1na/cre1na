@@ -2,20 +2,17 @@
 <img src="https://raw.githubusercontent.com/cre1na/cre1na/output/scene.svg" alt="The sky over Istanbul right now, above a garden that grows one plant per week of contributions" width="100%" />
 
 ## cansu
-
 <samp>software engineering student · istanbul, türkiye</samp>
 
 <br/>
 
 ### <samp>01</samp> &nbsp;About Me
-
 I'm a Software Engineering student interested in software development, creative technology, and interactive experiences.
 I learn best by building things, and I like finding ways to bring technical work and creativity together.
 
 <br/>
 
 ### <samp>02</samp> &nbsp;Currently Exploring
-
 <samp>›</samp> Python and its applications in AI<br/>
 <samp>›</samp> Software development and programming<br/>
 <samp>›</samp> Artificial intelligence and creative coding<br/>
@@ -24,9 +21,7 @@ I learn best by building things, and I like finding ways to bring technical work
 <br/>
 
 ### <samp>03</samp> &nbsp;Tech Stack & Tools
-
 <samp>languages</samp>
-
 <p>
   <img src="https://img.shields.io/badge/Python-0d1117?style=flat-square&logo=python&logoColor=5eead4" alt="Python" />
   <img src="https://img.shields.io/badge/C-0d1117?style=flat-square&logo=c&logoColor=5eead4" alt="C" />
@@ -36,7 +31,6 @@ I learn best by building things, and I like finding ways to bring technical work
 </p>
 
 <samp>technologies & tools</samp>
-
 <p>
   <img src="https://img.shields.io/badge/Git-0d1117?style=flat-square&logo=git&logoColor=5eead4" alt="Git" />
   <img src="https://img.shields.io/badge/GitHub-0d1117?style=flat-square&logo=github&logoColor=5eead4" alt="GitHub" />
@@ -51,7 +45,6 @@ I learn best by building things, and I like finding ways to bring technical work
 <br/>
 
 ### <samp>04</samp> &nbsp;Interests
-
 <samp>›</samp> UI/UX Design<br/>
 <samp>›</samp> Game Development<br/>
 <samp>›</samp> 3D Modeling<br/>
